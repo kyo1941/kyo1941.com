@@ -9,7 +9,7 @@ export default function CareerSection() {
       <h2 className="text-on-sky-subtle mb-10 text-3xl font-bold text-gray-900">
         経歴
       </h2>
-      <div className="relative">
+      <div className="relative sm:ml-8">
         <div
           aria-hidden="true"
           className="absolute top-3 bottom-4 left-2 border-l-2 border-dashed border-gray-500"

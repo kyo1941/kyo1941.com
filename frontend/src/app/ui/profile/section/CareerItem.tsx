@@ -48,8 +48,15 @@ export default function CareerItem({
       <details className="group sky-tile">
         <summary className="flex cursor-pointer rounded-2xl p-5 list-none items-start justify-between gap-4 [&::-webkit-details-marker]:hidden">
           <div className="min-w-0">
-            <h3 className="text-lg leading-snug sm:text-xl font-semibold decoration-accent decoration-2 underline-offset-4 group-hover:underline">
-              {company}
+            <h3 className="text-lg leading-snug font-semibold sm:text-xl">
+              <a
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-link-color-hover hover:underline"
+              >
+                {company}
+              </a>
             </h3>
             <p className="mt-1 text-gray-600">{position}</p>
           </div>
@@ -80,14 +87,6 @@ export default function CareerItem({
               使った技術：{technologies.join("、")}
             </p>
           )}
-          <a
-            href={url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-6 inline-block text-link-color hover:text-link-color-hover hover:underline"
-          >
-            {company}のサイト
-          </a>
         </div>
       </details>
     </li>

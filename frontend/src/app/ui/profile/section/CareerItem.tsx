@@ -32,15 +32,15 @@ export default function CareerItem({
   technologies,
 }: Props) {
   return (
-    <li className="text-on-sky relative grid grid-cols-[minmax(0,1fr)] gap-y-1 pl-9 text-gray-900 md:grid-cols-[11rem_minmax(0,1fr)] md:gap-x-16 md:pl-0">
+    <li className="text-on-sky relative pl-9 text-gray-900">
       <span
         aria-hidden="true"
-        className={`absolute top-2 left-[3px] h-3 w-3 rounded-full md:left-[calc(13rem-5px)] ${isCurrent ? "bg-accent" : "bg-gray-900"}`}
+        className={`absolute top-2 left-[3px] h-3 w-3 rounded-full ${isCurrent ? "bg-accent" : "bg-gray-900"}`}
       />
-      <p className="text-gray-600 md:pt-0.5 md:text-right md:whitespace-nowrap">
+      <p className="text-gray-600 mb-1 xl:absolute xl:top-0.5 xl:right-full xl:mb-0 xl:pr-5 xl:text-right xl:whitespace-nowrap">
         {displayPeriod(period)}
         {isCurrent && (
-          <span className="ml-2 font-bold text-accent md:ml-0 md:block">
+          <span className="ml-2 font-bold text-accent xl:ml-0 xl:block">
             現在
           </span>
         )}

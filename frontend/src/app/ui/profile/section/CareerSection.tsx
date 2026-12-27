@@ -12,7 +12,7 @@ export default function CareerSection() {
       <div className="relative">
         <div
           aria-hidden="true"
-          className="absolute top-3 bottom-4 left-2 border-l-2 border-dashed border-gray-500 md:left-52"
+          className="absolute top-3 bottom-4 left-2 border-l-2 border-dashed border-gray-500"
         />
         <ol className="space-y-12">
           {processedCareerData.map((career) => (

@@ -32,12 +32,12 @@ export default function CareerItem({
   technologies,
 }: Props) {
   return (
-    <li className="text-on-sky relative pl-9 text-gray-900">
+    <li className="relative pl-9 text-gray-900">
       <span
         aria-hidden="true"
-        className={`absolute top-2 left-[3px] h-3 w-3 rounded-full ${isCurrent ? "bg-accent" : "bg-gray-900"}`}
+        className={`absolute top-2 left-[3px] xl:top-7 h-3 w-3 rounded-full ${isCurrent ? "bg-accent" : "bg-gray-900"}`}
       />
-      <p className="text-gray-600 mb-1 xl:absolute xl:top-0.5 xl:right-full xl:mb-0 xl:pr-5 xl:text-right xl:whitespace-nowrap">
+      <p className="text-on-sky text-gray-600 mb-2 xl:absolute xl:top-5.5 xl:right-full xl:mb-0 xl:pr-5 xl:text-right xl:whitespace-nowrap">
         {displayPeriod(period)}
         {isCurrent && (
           <span className="ml-2 font-bold text-accent xl:ml-0 xl:block">
@@ -45,8 +45,8 @@ export default function CareerItem({
           </span>
         )}
       </p>
-      <details className="group">
-        <summary className="flex cursor-pointer list-none items-start justify-between gap-4 [&::-webkit-details-marker]:hidden">
+      <details className="group sky-tile">
+        <summary className="flex cursor-pointer rounded-2xl p-5 list-none items-start justify-between gap-4 [&::-webkit-details-marker]:hidden">
           <div className="min-w-0">
             <h3 className="text-lg leading-snug sm:text-xl font-semibold decoration-accent decoration-2 underline-offset-4 group-hover:underline">
               {company}
@@ -58,7 +58,7 @@ export default function CareerItem({
             className="mt-1 h-6 w-6 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none"
           />
         </summary>
-        <div className="sky-tile mt-5 p-5 [text-shadow:none] sm:p-7">
+        <div className="px-5 pt-1 pb-6">
           <ul className="list-outside list-disc space-y-3 pl-5 marker:text-accent">
             {tasks.map((task) => (
               <li key={task.content} className="pl-1">

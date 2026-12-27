@@ -5,13 +5,12 @@
 
 ## リポジトリ概要
 
-個人ポートフォリオサイトです。公開ページ、ブログ、ポートフォリオ、問い合わせフォーム、管理画面、ブログ管理用 MCP サーバーを含みます。
+個人ポートフォリオサイトです。公開ページ、ブログ、ポートフォリオ、問い合わせフォーム、管理画面を含みます。
 
 ```
 /
 ├── frontend/   Next.js 16 + React 19 + TypeScript + Tailwind CSS
 ├── backend/    Ktor + Kotlin + Koin + Exposed + Flyway + MySQL
-├── mcp/        ブログ操作用 MCP stdio サーバー
 ├── docs/       記事の書き方など、毎回は参照しないドキュメント
 ├── docker-compose.yml
 └── README.md
@@ -44,7 +43,7 @@ Railway の Config as Code（`railway.json` / `railway.toml`）は 2026-12-01 �
 - 既存の未コミット変更を勝手に戻さないでください。
 - `.env`, `.env.local`, `application.yaml` などの秘密情報を含むファイルをコミット対象にしないでください。テンプレートは `.env.example`, `frontend/.env.local.example`, `backend/app/src/main/resources/application.yaml.template` を使います。
 - 生成物や依存物を編集対象にしないでください: `node_modules/`, `.next/`, `dist/`, `build/`, `.gradle/`。
-- API 仕様やルーティングを変更したら、frontend repository/network 層、backend routes/service/repository 層、MCP の呼び出し先をまとめて確認してください。
+- API 仕様やルーティングを変更したら、frontend repository/network 層、backend routes/service/repository 層をまとめて確認してください。
 - 管理系の変更 API は CSRF 保護と JWT cookie 認証に依存します。`Origin` と `auth_token` cookie の扱いを崩さないでください。
 - フロントエンドでは App Router 配下の既存構成に合わせ、ページから直接 fetch を増やすより、既存の repository/hook/component の分離に寄せてください。
 - バックエンドでは routes にビジネスロジックを置かず、service と repository に分けてください。
@@ -83,15 +82,6 @@ cd backend
 ./gradlew :app:buildFatJar
 ```
 
-mcp:
-
-```bash
-cd mcp
-npm run build
-npm run dev
-npm start
-```
-
 ## 環境変数と設定
 
 ルートの `.env.example` は Docker Compose/backend 用、`frontend/.env.local.example` は frontend 用です。
@@ -109,7 +99,6 @@ npm start
   - `ADMIN_PASSWORD` が16文字未満、または `YOUR_` で始まる雛形のままなら、エラーログを出して既存のパスワードを残します。
   - 変数が正なので、古い `ADMIN_PASSWORD` のまま起動したデプロイ（ロールバックなど）があると、DB もその値に戻ります。
   - `ADMIN_USERNAME` のユーザーが DB にいなければ、警告ログを出すだけで作成はしません。ユーザー名を変えても既存の管理ユーザーは改名されません。
-  - MCP サーバーは同名の値をログインのたびに使うため、パスワードを変えたら MCP 側の値も合わせて更新します（「MCP サーバー」節を参照）。
 - `CORS_ALLOWED_ORIGINS`: backend CORS と CSRF の許可 Origin。複数指定はカンマ区切り。
 - `DB_DRIVER`, `DB_URL`, `DB_USER`, `DB_PASSWORD`, `DB_MAX_POOL_SIZE`: backend の HikariCP/Exposed/Flyway 用 DB 設定。
 
@@ -286,43 +275,6 @@ API 概要:
   - `PUT/DELETE /api/admin/tags/{id}`
 - ブログ記事とポートフォリオの一覧（`GET /api/blogs`, `GET /api/admin/blogs`, `GET /api/portfolios`, `GET /api/admin/portfolios`）は本文を含みません。本文は `GET /api/blogs/{slug}`, `GET /api/portfolios/{slug}` で 1 件ずつ取得します。
 
-## MCP サーバー
-
-`mcp/` はブログ管理用の stdio MCP サーバーです。
-
-`mcp/setup.sh` で Claude Code に `my-page-blog` という名前で user スコープ登録されます。
-再実行すると、Keychain に未保存の項目と、保存済みの中から番号で選んだ項目だけを入力し直せます。
-登録済みの環境では `mcp__my-page-blog__<ツール名>` を直接呼べるので、ブログの確認・作成・更新・削除はこれを使うのが最短です。
-
-技術:
-
-- TypeScript
-- `@modelcontextprotocol/sdk`
-- `zod`
-
-設定解決:
-
-- `BACKEND_URL`, `FRONTEND_URL`, `ADMIN_USERNAME`, `ADMIN_PASSWORD` を環境変数または macOS Keychain から読みます。
-- 既定値は `BACKEND_URL=http://localhost:8080`, `FRONTEND_URL=http://localhost:3000`。
-- Keychain service 名は `my-page-mcp`。
-
-設計上の注意:
-
-- 読み取りとログインは backend を直接呼びます。
-- 作成/更新/削除は frontend の `/api/admin` プロキシを通します。これにより `revalidatePath()` が走り、公開ページのキャッシュが更新されます。
-- JWT は backend/frontend と同じく `auth_token` cookie として送ります。
-- CSRF 対策のため、`Origin` は `FRONTEND_URL` を使います。
-
-提供ツール:
-
-- `list_blogs`
-- `get_blog`
-- `create_blog`
-- `update_blog`
-- `delete_blog`
-
-ブログの日付入力は `yyyy年M月d日` 形式です。
-
 ## テスト方針
 
 変更範囲に応じて最低限以下を実行してください。
@@ -331,7 +283,6 @@ API 概要:
 - frontend のビルドや Next.js 設定を変えた場合: `cd frontend && pnpm build`
 - backend の routes/service/repository/db/security を変えた場合: `cd backend && ./gradlew :app:test`
 - backend の Kotlin style を変えた場合: `cd backend && ./gradlew :app:ktlintCheck`
-- MCP を変えた場合: `cd mcp && npm run build`
 
 ネットワークや DB が必要な検証は、必要に応じて `docker-compose up` で backend/MySQL を起動してから実行してください。
 
@@ -341,7 +292,6 @@ API 概要:
 
 - backend の `BlogRoutes.kt`, `BlogService.kt`, `BlogRepository.kt`, DTO/schema/migration を確認。
 - frontend の `blogRepository.ts`, `adminBlogRepository.ts`, hooks, admin form, public page を確認。
-- MCP の `mcp/src/index.ts` が同じ API 契約で動くか確認。
 - admin proxy の `revalidatePath()` 対象が足りているか確認。
 
 ポートフォリオ API を変更するとき:
@@ -360,7 +310,6 @@ API 概要:
 
 - backend `Security.kt` は cookie 認証前提です。
 - frontend `proxy.ts`, `api/auth/login/route.ts`, `api/admin/[...path]/route.ts` を同時に確認。
-- MCP の `authedFetch()` も cookie 前提です。
 
 問い合わせフォームを変更するとき:
 

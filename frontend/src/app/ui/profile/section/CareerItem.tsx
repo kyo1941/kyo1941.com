@@ -83,9 +83,16 @@ export default function CareerItem({
             ))}
           </ul>
           {technologies.length > 0 && (
-            <p className="mt-6 text-gray-600">
-              使った技術：{technologies.join("、")}
-            </p>
+            <ul aria-label="使用技術" className="mt-5 flex flex-wrap gap-2">
+              {technologies.map((technology) => (
+                <li
+                  key={technology}
+                  className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-800"
+                >
+                  {technology}
+                </li>
+              ))}
+            </ul>
           )}
         </div>
       </details>

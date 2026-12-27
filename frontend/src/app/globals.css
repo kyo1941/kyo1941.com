@@ -356,12 +356,6 @@ pre code:not(.hljs) {
     }
   }
 
-  /* 折りたたみプレビューの下半分を透明にじませ、続きがあることを示す */
-  .fade-preview {
-    mask-image: linear-gradient(to bottom, #000 25%, transparent 80%);
-    -webkit-mask-image: linear-gradient(to bottom, #000 25%, transparent 80%);
-  }
-
   /* 空に直接置く文字の可読性を上げるグロー影 */
   .text-on-sky {
     text-shadow:

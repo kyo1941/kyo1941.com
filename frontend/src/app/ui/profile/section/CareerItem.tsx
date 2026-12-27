@@ -1,10 +1,26 @@
-"use client";
-
-import { useState, useRef } from "react";
 import { FiChevronDown } from "react-icons/fi";
-import { Career } from "@/app/data/careerData";
+import type { Career } from "@/app/data/careerData";
 
 type Props = Career & { isCurrent: boolean };
+
+function displayPeriod(period: string) {
+  const [start, end] = period.split(" - ");
+  return start === end ? start : `${start}〜${end}`;
+}
+
+function TaskDetail({ detail }: { detail: string }) {
+  if (!/^https?:\/\//.test(detail)) return detail;
+  return (
+    <a
+      href={detail}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="text-link-color break-all hover:underline"
+    >
+      {detail}
+    </a>
+  );
+}
 
 export default function CareerItem({
   company,
@@ -15,82 +31,50 @@ export default function CareerItem({
   tasks,
   technologies,
 }: Props) {
-  const [isOpen, setIsOpen] = useState(false);
-  const itemRef = useRef<HTMLDivElement>(null);
-
-  const toggle = () => setIsOpen((prev) => !prev);
-
   return (
-    <div ref={itemRef} className="ml-4">
-      <button
-        onClick={() =>
-          itemRef.current?.scrollIntoView({
-            behavior: "smooth",
-            block: "center",
-          })
-        }
-        className="absolute flex w-3 h-3 bg-black rounded-full -left-1.5 ring-2 ring-white translate-y-10 cursor-pointer transition-all duration-200 hover:bg-white hover:ring-black dark:bg-white dark:ring-background dark:hover:bg-background dark:hover:ring-white"
+    <li className="relative pl-9 text-gray-900">
+      <span
+        aria-hidden="true"
+        className={`absolute top-2 left-[3px] xl:top-7 h-3 w-3 rounded-full ${isCurrent ? "bg-accent" : "bg-gray-900"}`}
       />
-
-      {/* 内部の company リンクやタスク内リンクは stopPropagation して衝突を避ける */}
-      <div
-        onClick={toggle}
-        className="group relative sky-tile ml-4 cursor-pointer px-6 pt-5 pb-8 transition-transform duration-200 hover:-translate-y-0.5"
-      >
-        <div className="flex items-center mb-2">
-          <h3 className="text-2xl font-semibold text-gray-900">
-            <a
-              href={url}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              className="hover:text-link-color-hover hover:underline"
-            >
-              {company}
-            </a>
-          </h3>
-          {isCurrent && (
-            <span className="bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200 text-sm font-medium ml-3 px-2.5 py-0.5 rounded-full">
-              Now
-            </span>
-          )}
-        </div>
-        <p className="block mb-5 text-sm font-normal leading-none text-gray-500">
-          {period} | {position}
-        </p>
-
-        <div className={isOpen ? undefined : "max-h-12 overflow-hidden"}>
-          <ul
-            className={`list-disc list-outside pl-5 text-gray-700 ${isOpen ? "" : "fade-preview"}`}
-          >
-            {tasks.map((task, taskIndex) => (
-              <li
-                key={taskIndex}
-                className={
-                  isOpen ? "mt-3 pl-1" : taskIndex === 0 ? "pl-1" : "hidden"
-                }
+      <p className="text-on-sky text-gray-600 mb-2 xl:absolute xl:top-5.5 xl:right-full xl:mb-0 xl:pr-5 xl:text-right xl:whitespace-nowrap">
+        {displayPeriod(period)}
+        {isCurrent && (
+          <span className="ml-2 font-bold text-accent xl:ml-0 xl:block">
+            現在
+          </span>
+        )}
+      </p>
+      <details className="group sky-tile">
+        <summary className="flex cursor-pointer rounded-2xl p-5 list-none items-start justify-between gap-4 [&::-webkit-details-marker]:hidden">
+          <div className="min-w-0">
+            <h3 className="text-lg leading-snug font-semibold sm:text-xl">
+              <a
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-link-color-hover hover:underline"
               >
+                {company}
+              </a>
+            </h3>
+            <p className="mt-1 text-gray-600">{position}</p>
+          </div>
+          <FiChevronDown
+            aria-hidden
+            className="mt-1 h-6 w-6 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+          />
+        </summary>
+        <div className="px-5 pt-1 pb-6">
+          <ul className="list-outside list-disc space-y-3 pl-5 marker:text-accent">
+            {tasks.map((task) => (
+              <li key={task.content} className="pl-1">
                 {task.content}
-                {task.details && task.details.length > 0 && (
-                  <ul
-                    className={`list-[circle] list-outside pl-5 mt-1 text-gray-700 ${isOpen ? "" : "hidden"}`}
-                  >
-                    {task.details.map((sub, subIndex) => (
-                      <li key={subIndex} className="mt-2 pl-1">
-                        {sub.startsWith("https://") ||
-                        sub.startsWith("http://") ? (
-                          <a
-                            href={sub}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={(e) => e.stopPropagation()}
-                            className="text-link-color hover:underline break-all"
-                          >
-                            {sub}
-                          </a>
-                        ) : (
-                          sub
-                        )}
+                {task.details && (
+                  <ul className="mt-2 list-outside list-[circle] space-y-1.5 pl-5 text-gray-600">
+                    {task.details.map((detail) => (
+                      <li key={detail} className="pl-1">
+                        <TaskDetail detail={detail} />
                       </li>
                     ))}
                   </ul>
@@ -99,36 +83,19 @@ export default function CareerItem({
             ))}
           </ul>
           {technologies.length > 0 && (
-            <div
-              className={`mt-3.5 flex-wrap gap-2 ${isOpen ? "flex" : "hidden"}`}
-            >
-              {technologies.map((tech) => (
-                <span
-                  key={tech}
-                  className="bg-gray-100 text-gray-800 text-xs font-medium px-2.5 py-1 rounded-full"
+            <ul aria-label="使用技術" className="mt-5 flex flex-wrap gap-2">
+              {technologies.map((technology) => (
+                <li
+                  key={technology}
+                  className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-800"
                 >
-                  {tech}
-                </span>
+                  {technology}
+                </li>
               ))}
-            </div>
+            </ul>
           )}
         </div>
-
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            toggle();
-          }}
-          aria-expanded={isOpen}
-          aria-label={isOpen ? "詳細を閉じる" : "詳細を開く"}
-          className="absolute inset-x-0 bottom-2 flex justify-center"
-        >
-          <FiChevronDown
-            aria-hidden
-            className={`h-5 w-5 text-accent/30 transition duration-200 group-hover:text-accent/50 ${isOpen ? "rotate-180" : ""}`}
-          />
-        </button>
-      </div>
-    </div>
+      </details>
+    </li>
   );
 }
